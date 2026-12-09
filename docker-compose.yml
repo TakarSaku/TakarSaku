@@ -1,0 +1,52 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: takarsaku-app
+    ports:
+      - "8001:80"
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - takarsaku-net
+
+  db:
+    image: mysql:8.4
+    container_name: takarsaku-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: takarsaku
+      MYSQL_USER: takarsaku
+      MYSQL_PASSWORD: secret
+      MYSQL_ROOT_PASSWORD: rootsecret
+    ports:
+      - "3313:3306"
+    volumes:
+      - takarsaku_mysql_data:/var/lib/mysql
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "mysqladmin",
+          "ping",
+          "-h",
+          "localhost",
+          "-u",
+          "root",
+          "-prootsecret",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - takarsaku-net
+
+volumes:
+  takarsaku_mysql_data:
+
+networks:
+  takarsaku-net:

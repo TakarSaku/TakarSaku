@@ -1,0 +1,103 @@
+# ==========================================
+# Stage 1: Build Aset Frontend (Vite + Tailwind CSS v4)
+# ==========================================
+FROM node:22-alpine AS frontend
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+RUN npm ci
+
+COPY vite.config.* ./
+COPY resources ./resources
+COPY app ./app
+COPY public ./public
+
+RUN npm run build
+
+# ==========================================
+# Stage 2: Runtime Produksi PHP 8.5 + Apache (DomPDF & MySQL ready)
+# ==========================================
+FROM php:8.5-apache AS production
+
+WORKDIR /var/www/html
+
+# 1. Pasang dependensi sistem & ekstensi PHP (MySQL, DomPDF GD/Freetype, Intl, Zip)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        git \
+        unzip \
+        libfreetype6-dev \
+        libjpeg62-turbo-dev \
+        libpng-dev \
+        libzip-dev \
+        libicu-dev \
+        libxml2-dev \
+        libonig-dev \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install -j"$(nproc)" \
+        pdo_mysql \
+        gd \
+        zip \
+        intl \
+        bcmath \
+        mbstring \
+        xml \
+    && a2enmod rewrite headers \
+    && rm -rf /var/lib/apt/lists/*
+
+# 2. Konfigurasi Apache mengarah ke /var/www/html/public
+RUN printf '%s\n' \
+    '<VirtualHost *:8080>' \
+    '    DocumentRoot /var/www/html/public' \
+    '    <Directory /var/www/html/public>' \
+    '        AllowOverride All' \
+    '        Require all granted' \
+    '    </Directory>' \
+    '    ErrorLog ${APACHE_LOG_DIR}/error.log' \
+    '    CustomLog ${APACHE_LOG_DIR}/access.log combined' \
+    '</VirtualHost>' \
+    > /etc/apache2/sites-available/000-default.conf \
+    && sed -i 's/Listen 80/Listen 8080/g' /etc/apache2/ports.conf \
+    && echo 'ServerName localhost' > /etc/apache2/conf-available/servername.conf \
+    && a2enconf servername
+
+# 3. Tuning PHP & OPcache produksi (OPcache sudah built-in di PHP 8.5)
+RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
+    && printf '%s\n' \
+    'memory_limit = 256M' \
+    'upload_max_filesize = 16M' \
+    'post_max_size = 16M' \
+    'expose_php = Off' \
+    'opcache.enable = 1' \
+    'opcache.memory_consumption = 128' \
+    'opcache.interned_strings_buffer = 16' \
+    'opcache.max_accelerated_files = 10000' \
+    'opcache.validate_timestamps = 0' \
+    > "$PHP_INI_DIR/conf.d/99-production.ini"
+
+# 4. Ambil Composer resmi & pasang dependensi produksi dulu (optimal untuk layer cache)
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+ENV COMPOSER_ALLOW_SUPERUSER=1
+
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-interaction --prefer-dist --no-scripts --no-autoloader
+
+# 5. Salin kode aplikasi & hasil build aset dari Stage 1
+COPY . .
+COPY --from=frontend /app/public/build /var/www/html/public/build
+
+# 6. Bangun autoloader teroptimasi & direktori storage
+RUN mkdir -p storage/framework/{cache/data,sessions,views} storage/logs bootstrap/cache \
+    && composer dump-autoload --optimize --no-dev \
+    && php artisan package:discover --ansi \
+    && chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \
+    && chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
+
+# 7. Pasang entrypoint & bersihkan akhiran baris CRLF (penting jika diedit di Windows)
+COPY docker/railway-entrypoint.sh /usr/local/bin/railway-entrypoint.sh
+RUN sed -i 's/\r$//' /usr/local/bin/railway-entrypoint.sh \
+    && chmod +x /usr/local/bin/railway-entrypoint.sh
+
+EXPOSE 8080
+
+ENTRYPOINT ["/usr/local/bin/railway-entrypoint.sh"]

@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+/* Aktifkan dark mode berbasis class .dark pada elemen <html> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    /* Tipografi */
+    --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+    /* Palet Utama Editorial Forest */
+    --color-forest: #11381f;
+    --color-forest-light: #1a4d2e;
+    --color-forest-dark: #0f1612;
+    --color-lime-accent: #a3e654;
+    --color-surface-dark: #0b0f0d;
+    --color-surface-dark-card: #121815;
+    --color-surface-light: #f8f9f8;
+
+    /* Warna Kategori Grafik */
+    --color-cat-pokok: #84cc16;
+    --color-cat-akademik: #15803d;
+    --color-cat-penunjang: #0d9488;
+    --color-cat-gaya-hidup: #d97706;
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+@layer utilities {
+    .tabular-angka {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .sidebar-ease {
+        transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
