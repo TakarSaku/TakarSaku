@@ -5,163 +5,221 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use App\Enums\KategoriPos;
-use App\Enums\MetodeBayar;
+use App\Models\PosUangSaku;
 use App\Models\TransaksiPos;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class PosUangSakuSeeder extends Seeder
 {
     public function run(): void
     {
-        $demoUser = User::firstOrCreate(
-            ['email' => 'demo@takarsaku.test'],
-            [
-                'name' => 'Mahasiswa Demo',
-                'password' => 'password123',
-                'theme_preference' => 'light',
-            ]
-        );
+        $isLocalOrTest = app()->isLocal() || app()->runningUnitTests();
 
-        $periodeAktif = now()->format('Y-m');
+        $demoEmail = config('takarsaku.demo_email') ?: ($isLocalOrTest ? 'demo@takarsaku.test' : null);
+        $demoPassword = config('takarsaku.demo_password') ?: ($isLocalOrTest ? 'password123' : null);
+        $demoName = (string) (config('takarsaku.demo_name') ?: 'Mahasiswa Demo');
 
-        // Total Jatah Anggaran: Rp 3.000.000 | Total Terpakai: Rp 2.660.000
-        $posAwal = [
-            [
-                'kode' => 'POK-01',
-                'nama_pos' => 'Sewa Kos Bulanan',
-                'kategori' => KategoriPos::KebutuhanPokok,
-                'jatah_anggaran' => 850000,
-                'terpakai' => 850000,
-                'frekuensi_transaksi' => 1,
-                'metode_bayar' => [MetodeBayar::TransferBank->value],
-            ],
-            [
-                'kode' => 'POK-02',
-                'nama_pos' => 'Makan Harian & Air Galon',
-                'kategori' => KategoriPos::KebutuhanPokok,
-                'jatah_anggaran' => 900000,
-                'terpakai' => 810000,
-                'frekuensi_transaksi' => 45,
-                'metode_bayar' => [MetodeBayar::Tunai->value, MetodeBayar::Qris->value],
-            ],
-            [
-                'kode' => 'POK-03',
-                'nama_pos' => 'Listrik & Kebutuhan Kamar',
-                'kategori' => KategoriPos::KebutuhanPokok,
-                'jatah_anggaran' => 150000,
-                'terpakai' => 125000,
-                'frekuensi_transaksi' => 2,
-                'metode_bayar' => [MetodeBayar::EWallet->value, MetodeBayar::Qris->value],
-            ],
-            [
-                'kode' => 'AKD-01',
-                'nama_pos' => 'Buku, Fotokopi & Print Tugas',
-                'kategori' => KategoriPos::Akademik,
-                'jatah_anggaran' => 200000,
-                'terpakai' => 140000,
-                'frekuensi_transaksi' => 6,
-                'metode_bayar' => [MetodeBayar::Tunai->value, MetodeBayar::Qris->value],
-            ],
-            [
-                'kode' => 'AKD-02',
-                'nama_pos' => 'Komponen Praktikum & Proyek',
-                'kategori' => KategoriPos::Akademik,
-                'jatah_anggaran' => 250000,
-                'terpakai' => 280000,
-                'frekuensi_transaksi' => 4,
-                'metode_bayar' => [MetodeBayar::TransferBank->value, MetodeBayar::EWallet->value],
-            ],
-            [
-                'kode' => 'PNJ-01',
-                'nama_pos' => 'Kuota Internet & Wi-Fi',
-                'kategori' => KategoriPos::Penunjang,
-                'jatah_anggaran' => 150000,
-                'terpakai' => 150000,
-                'frekuensi_transaksi' => 1,
-                'metode_bayar' => [MetodeBayar::EWallet->value],
-            ],
-            [
-                'kode' => 'PNJ-02',
-                'nama_pos' => 'Transportasi & Bensin',
-                'kategori' => KategoriPos::Penunjang,
-                'jatah_anggaran' => 150000,
-                'terpakai' => 110000,
-                'frekuensi_transaksi' => 8,
-                'metode_bayar' => [MetodeBayar::Tunai->value, MetodeBayar::Qris->value],
-            ],
-            [
-                'kode' => 'PNJ-03',
-                'nama_pos' => 'Laundry & Kebersihan Diri',
-                'kategori' => KategoriPos::Penunjang,
-                'jatah_anggaran' => 100000,
-                'terpakai' => 65000,
-                'frekuensi_transaksi' => 4,
-                'metode_bayar' => [MetodeBayar::Tunai->value],
-            ],
-            [
-                'kode' => 'GYH-01',
-                'nama_pos' => 'Kopi & Nongkrong',
-                'kategori' => KategoriPos::GayaHidup,
-                'jatah_anggaran' => 150000,
-                'terpakai' => 95000,
-                'frekuensi_transaksi' => 5,
-                'metode_bayar' => [MetodeBayar::Qris->value, MetodeBayar::EWallet->value],
-            ],
-            [
-                'kode' => 'GYH-02',
-                'nama_pos' => 'Hiburan & Langganan Digital',
-                'kategori' => KategoriPos::GayaHidup,
-                'jatah_anggaran' => 100000,
-                'terpakai' => 35000,
-                'frekuensi_transaksi' => 2,
-                'metode_bayar' => [MetodeBayar::EWallet->value],
-            ],
-        ];
+        if (blank($demoEmail) || blank($demoPassword)) {
+            $this->command?->info('PosUangSakuSeeder dilewati: DEMO_USER_EMAIL / DEMO_USER_PASSWORD belum diatur.');
 
-        $posMap = [];
-        foreach ($posAwal as $item) {
-            $posMap[$item['kode']] = $demoUser->posUangSaku()->updateOrCreate(
-                [
-                    'periode' => $periodeAktif,
-                    'kode' => $item['kode'],
-                ],
-                $item
-            );
-        }
-
-        // Contoh riwayat transaksi harian di bulan berjalan (idempoten: hanya diisi jika belum ada)
-        if ($demoUser->transaksiPos()->whereHas('posUangSaku', fn ($q) => $q->where('periode', $periodeAktif))->exists()) {
             return;
         }
 
-        $today = now();
-        $day = static fn (int $d): string => $today->copy()->day(min($d, $today->daysInMonth))->format('Y-m-d');
+        $periode = now()->format('Y-m');
 
-        $contohTransaksi = [
-            ['kode' => 'POK-01', 'tanggal' => $day(1), 'nominal' => 850000, 'metode' => MetodeBayar::TransferBank, 'catatan' => 'Transfer sewa kos bulan ini'],
-            ['kode' => 'PNJ-01', 'tanggal' => $day(2), 'nominal' => 150000, 'metode' => MetodeBayar::EWallet, 'catatan' => 'Paket data bulanan & patungan Wi-Fi'],
-            ['kode' => 'AKD-02', 'tanggal' => $day(4), 'nominal' => 145000, 'metode' => MetodeBayar::TransferBank, 'catatan' => 'Beli sensor & modul mikrokontroler praktikum'],
-            ['kode' => 'POK-02', 'tanggal' => $day(6), 'nominal' => 32000, 'metode' => MetodeBayar::Qris, 'catatan' => 'Makan siang warteg & isi ulang galon'],
-            ['kode' => 'GYH-01', 'tanggal' => $day(8), 'nominal' => 28000, 'metode' => MetodeBayar::Qris, 'catatan' => 'Kopi kerja tugas kelompok'],
-            ['kode' => 'PNJ-02', 'tanggal' => $day(9), 'nominal' => 25000, 'metode' => MetodeBayar::Tunai, 'catatan' => 'Isi bensin motor'],
-        ];
+        DB::transaction(function () use ($demoName, $demoEmail, $demoPassword, $periode): void {
+            $demoUser = User::updateOrCreate(
+                ['email' => (string) $demoEmail],
+                [
+                    'name' => $demoName,
+                    'password' => Hash::make((string) $demoPassword),
+                    'theme_preference' => 'light',
+                ]
+            );
 
-        foreach ($contohTransaksi as $row) {
-            $pos = $posMap[$row['kode']] ?? null;
-            if ($pos === null) {
-                continue;
+            // 10 Pos Demo: Total Jatah Rp 3.000.000, Terpakai Rp 2.660.000, Sisa Kotor Rp 340.000
+            // Cadangan 5% => +Rp 190.000 (Batas Aman) | Cadangan 15% => -Rp 110.000 (Defisit Cadangan)
+            $posDataset = [
+                [
+                    'kode' => 'POK-01',
+                    'nama_pos' => 'Sewa Kos & Listrik',
+                    'kategori' => KategoriPos::KebutuhanPokok,
+                    'jatah_anggaran' => 850000,
+                    'terpakai' => 850000,
+                    'frekuensi_transaksi' => 1,
+                    'metode_bayar' => ['Transfer Bank'],
+                ],
+                [
+                    'kode' => 'POK-02',
+                    'nama_pos' => 'Makan Harian',
+                    'kategori' => KategoriPos::KebutuhanPokok,
+                    'jatah_anggaran' => 900000,
+                    'terpakai' => 810000,
+                    'frekuensi_transaksi' => 45,
+                    'metode_bayar' => ['Tunai', 'QRIS'],
+                ],
+                [
+                    'kode' => 'POK-03',
+                    'nama_pos' => 'Laundry & Kebutuhan Kos',
+                    'kategori' => KategoriPos::KebutuhanPokok,
+                    'jatah_anggaran' => 150000,
+                    'terpakai' => 120000,
+                    'frekuensi_transaksi' => 6,
+                    'metode_bayar' => ['Tunai', 'QRIS'],
+                ],
+                [
+                    'kode' => 'AKD-01',
+                    'nama_pos' => 'Fotokopi & Buku Kuliah',
+                    'kategori' => KategoriPos::Akademik,
+                    'jatah_anggaran' => 150000,
+                    'terpakai' => 110000,
+                    'frekuensi_transaksi' => 5,
+                    'metode_bayar' => ['Tunai', 'QRIS'],
+                ],
+                [
+                    'kode' => 'AKD-02',
+                    'nama_pos' => 'Komponen Praktikum',
+                    'kategori' => KategoriPos::Akademik,
+                    'jatah_anggaran' => 250000,
+                    'terpakai' => 280000,
+                    'frekuensi_transaksi' => 4,
+                    'metode_bayar' => ['Transfer Bank', 'E-Wallet'],
+                ],
+                [
+                    'kode' => 'PNJ-01',
+                    'nama_pos' => 'Transportasi & BBM',
+                    'kategori' => KategoriPos::Penunjang,
+                    'jatah_anggaran' => 200000,
+                    'terpakai' => 160000,
+                    'frekuensi_transaksi' => 12,
+                    'metode_bayar' => ['Tunai', 'E-Wallet'],
+                ],
+                [
+                    'kode' => 'PNJ-02',
+                    'nama_pos' => 'Kuota Internet & Pulsa',
+                    'kategori' => KategoriPos::Penunjang,
+                    'jatah_anggaran' => 150000,
+                    'terpakai' => 130000,
+                    'frekuensi_transaksi' => 2,
+                    'metode_bayar' => ['E-Wallet'],
+                ],
+                [
+                    'kode' => 'PNJ-03',
+                    'nama_pos' => 'Kesehatan & Obat Ringan',
+                    'kategori' => KategoriPos::Penunjang,
+                    'jatah_anggaran' => 100000,
+                    'terpakai' => 40000,
+                    'frekuensi_transaksi' => 2,
+                    'metode_bayar' => ['QRIS'],
+                ],
+                [
+                    'kode' => 'GYH-01',
+                    'nama_pos' => 'Kopi & Nongkrong',
+                    'kategori' => KategoriPos::GayaHidup,
+                    'jatah_anggaran' => 150000,
+                    'terpakai' => 110000,
+                    'frekuensi_transaksi' => 6,
+                    'metode_bayar' => ['QRIS'],
+                ],
+                [
+                    'kode' => 'GYH-02',
+                    'nama_pos' => 'Hiburan & Langganan Digital',
+                    'kategori' => KategoriPos::GayaHidup,
+                    'jatah_anggaran' => 100000,
+                    'terpakai' => 50000,
+                    'frekuensi_transaksi' => 2,
+                    'metode_bayar' => ['E-Wallet'],
+                ],
+            ];
+
+            /** @var array<string, PosUangSaku> $posMap */
+            $posMap = [];
+
+            foreach ($posDataset as $item) {
+                $posMap[$item['kode']] = $demoUser->posUangSaku()->updateOrCreate(
+                    [
+                        'periode' => $periode,
+                        'kode' => $item['kode'],
+                    ],
+                    [
+                        'nama_pos' => $item['nama_pos'],
+                        'kategori' => $item['kategori'],
+                        'jatah_anggaran' => $item['jatah_anggaran'],
+                        'terpakai' => $item['terpakai'],
+                        'frekuensi_transaksi' => $item['frekuensi_transaksi'],
+                        'metode_bayar' => $item['metode_bayar'],
+                    ]
+                );
             }
 
-            $trx = new TransaksiPos([
-                'tanggal' => $row['tanggal'],
-                'nominal' => $row['nominal'],
-                'metode_bayar' => $row['metode']->value,
-                'catatan' => $row['catatan'],
-            ]);
-            $trx->user_id = $demoUser->id;
-            $trx->pos_uang_saku_id = $pos->id;
-            $trx->save();
-        }
+            // 6 Contoh Transaksi Harian (memakai tanggal 01-06 agar valid di setiap bulan)
+            $transaksiDataset = [
+                [
+                    'kode' => 'POK-01',
+                    'tanggal' => "{$periode}-01",
+                    'nominal' => 850000,
+                    'metode_bayar' => 'Transfer Bank',
+                    'catatan' => 'Pembayaran sewa kos dan token listrik bulanan',
+                ],
+                [
+                    'kode' => 'PNJ-02',
+                    'tanggal' => "{$periode}-02",
+                    'nominal' => 75000,
+                    'metode_bayar' => 'E-Wallet',
+                    'catatan' => 'Paket data internet bulanan',
+                ],
+                [
+                    'kode' => 'AKD-02',
+                    'tanggal' => "{$periode}-03",
+                    'nominal' => 145000,
+                    'metode_bayar' => 'Transfer Bank',
+                    'catatan' => 'Pembelian modul sensor dan kabel jumper praktikum',
+                ],
+                [
+                    'kode' => 'PNJ-01',
+                    'tanggal' => "{$periode}-04",
+                    'nominal' => 35000,
+                    'metode_bayar' => 'Tunai',
+                    'catatan' => 'Isi BBM motor untuk berangkat kampus',
+                ],
+                [
+                    'kode' => 'GYH-01',
+                    'tanggal' => "{$periode}-05",
+                    'nominal' => 28000,
+                    'metode_bayar' => 'QRIS',
+                    'catatan' => 'Kopi susu sambil mengerjakan laporan kelompok',
+                ],
+                [
+                    'kode' => 'POK-02',
+                    'tanggal' => "{$periode}-06",
+                    'nominal' => 32000,
+                    'metode_bayar' => 'QRIS',
+                    'catatan' => 'Makan siang warteg & isi ulang galon',
+                ],
+            ];
+
+            foreach ($transaksiDataset as $trx) {
+                $pos = $posMap[$trx['kode']] ?? null;
+                if ($pos === null) {
+                    continue;
+                }
+
+                TransaksiPos::firstOrCreate(
+                    [
+                        'user_id' => $demoUser->id,
+                        'pos_uang_saku_id' => $pos->id,
+                        'tanggal' => $trx['tanggal'],
+                        'nominal' => $trx['nominal'],
+                        'catatan' => $trx['catatan'],
+                    ],
+                    [
+                        'metode_bayar' => $trx['metode_bayar'],
+                    ]
+                );
+            }
+        });
     }
 }

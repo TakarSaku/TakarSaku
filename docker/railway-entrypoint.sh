@@ -33,5 +33,12 @@ for attempt in 1 2 3 4 5; do
     sleep 3
 done
 
-# 5. Jalankan Apache sebagai proses utama container
+# 5. Jalankan seeder akun demo hanya jika RUN_DEMO_SEED=true di Railway Variables
+if [ "${RUN_DEMO_SEED:-false}" = "true" ]; then
+    echo "Menjalankan seeder akun demo..."
+    php artisan db:seed --class=PosUangSakuSeeder --force --no-interaction
+    echo "Seeder akun demo selesai."
+fi
+
+# 6. Jalankan Apache sebagai proses utama container
 exec apache2-foreground
