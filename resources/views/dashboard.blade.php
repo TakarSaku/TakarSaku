@@ -528,169 +528,348 @@
                     </a>
                 </div>
             @else
-                <div class="bg-white dark:bg-surface-dark-card border border-neutral-200/90 dark:border-neutral-800 rounded-2xl overflow-hidden">
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse text-sm">
-                            <thead>
-                                <tr class="border-b border-neutral-200 dark:border-neutral-800 bg-surface-light/80 dark:bg-surface-dark/50 text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500 dark:text-neutral-400">
-                                    <th class="py-3.5 px-4">Kode</th>
-                                    <th class="py-3.5 px-4">Pos &amp; Kategori</th>
-                                    <th class="py-3.5 px-4 text-right">Jatah</th>
-                                    <th class="py-3.5 px-4 text-right">Terpakai</th>
-                                    <th class="py-3.5 px-4 text-right">Sisa Efektif</th>
-                                    <th class="py-3.5 px-4">Metode Bayar</th>
-                                    <th class="py-3.5 px-4 min-w-[140px]">Serapan</th>
-                                    <th class="py-3.5 px-4">Status</th>
-                                    <th class="py-3.5 px-4 text-right">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-neutral-100 dark:divide-neutral-800/80">
-                                @foreach ($rincianItems as $item)
-                                    <tr class="hover:bg-surface-light/80 dark:hover:bg-white/[0.02] transition-colors">
-                                        <td class="py-3.5 px-4 font-mono text-xs font-semibold text-neutral-700 dark:text-neutral-300 whitespace-nowrap">
-                                            {{ $item['kode'] }}
-                                            @if ($isAnnualView)
-                                                <span class="block mt-0.5 text-[10px] font-sans font-normal text-neutral-400">
-                                                    {{ $item['periode_label'] }}
-                                                </span>
-                                            @endif
-                                        </td>
-                                        <td class="py-3.5 px-4 min-w-[200px]">
-                                            <p class="font-semibold text-neutral-900 dark:text-neutral-100">
-                                                {{ $item['nama_pos'] }}
-                                            </p>
-                                            <p class="mt-0.5 flex items-center gap-1.5 text-xs text-neutral-500 dark:text-neutral-400">
+                {{-- Tampilan Desktop (>= 1280px): 7 Kolom Ringkas, Fit 100% Tanpa Scrollbar Horizontal --}}
+                <div class="hidden xl:block bg-white dark:bg-surface-dark-card border border-neutral-200/90 dark:border-neutral-800 rounded-2xl overflow-hidden">
+                    <table class="w-full table-auto text-left border-collapse text-[13px]">
+                        <thead>
+                            <tr class="border-b border-neutral-200 dark:border-neutral-800 bg-surface-light/80 dark:bg-surface-dark/50 text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500 dark:text-neutral-400">
+                                <th scope="col" class="py-3 pl-4 pr-2.5">Pos &amp; Kategori</th>
+                                <th scope="col" class="py-3 px-2.5 text-right whitespace-nowrap">Realisasi / Jatah</th>
+                                <th scope="col" class="py-3 px-2.5 text-right whitespace-nowrap">Sisa Efektif</th>
+                                <th scope="col" class="py-3 px-2.5 whitespace-nowrap">Metode</th>
+                                <th scope="col" class="py-3 px-2.5 w-32">Serapan</th>
+                                <th scope="col" class="py-3 px-2.5 whitespace-nowrap">Status</th>
+                                <th scope="col" class="py-3 pl-2.5 pr-4 text-right whitespace-nowrap">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-neutral-100 dark:divide-neutral-800/80">
+                            @foreach ($rincianItems as $item)
+                                <tr class="hover:bg-surface-light/80 dark:hover:bg-white/[0.02] transition-colors">
+                                    {{-- 1. Pos, Kode & Kategori --}}
+                                    <td class="py-3 pl-4 pr-2.5 align-middle">
+                                        <p class="font-semibold text-neutral-900 dark:text-neutral-100 leading-snug">
+                                            {{ $item['nama_pos'] }}
+                                        </p>
+                                        <div class="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-neutral-500 dark:text-neutral-400">
+                                            <span class="font-mono text-[11px] font-semibold text-neutral-700 dark:text-neutral-300">
+                                                {{ $item['kode'] }}
+                                            </span>
+                                            <span class="text-neutral-300 dark:text-neutral-700" aria-hidden="true">&middot;</span>
+                                            <span class="inline-flex items-center gap-1">
                                                 <span class="w-2 h-2 rounded-[2px] shrink-0" style="background-color: {{ $item['kategori']->warnaGrafik() }}"></span>
                                                 <span>{{ $item['kategori']->value }}</span>
-                                                <a
-                                                    href="{{ route('transaksi.index', ['tahun' => $selectedTahun, 'bulan' => $selectedBulan, 'pos_id' => $item['id'], 'cadangan' => $persenCadangan]) }}"
-                                                    class="font-mono text-[11px] text-neutral-500 hover:text-forest dark:hover:text-lime-accent underline-offset-2 hover:underline"
-                                                    title="Lihat riwayat transaksi pos ini"
-                                                >
-                                                    &middot; {{ $item['frekuensi_transaksi'] }}x
-                                                </a>
-                                            </p>
-                                        </td>
-                                        <td class="py-3.5 px-4 text-right tabular-angka text-neutral-600 dark:text-neutral-300 whitespace-nowrap">
-                                            {{ $rp($item['jatah_anggaran']) }}
-                                        </td>
-                                        <td class="py-3.5 px-4 text-right tabular-angka font-medium text-neutral-900 dark:text-neutral-100 whitespace-nowrap">
-                                            {{ $rp($item['terpakai']) }}
-                                        </td>
-                                        <td class="py-3.5 px-4 text-right tabular-angka font-semibold whitespace-nowrap {{ $item['sisa_efektif'] < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400' }}">
-                                            {{ $rp($item['sisa_efektif']) }}
-                                        </td>
-                                        <td class="py-3.5 px-4">
-                                            <div class="flex flex-wrap gap-1 max-w-[155px]">
-                                                @foreach ($item['metode_bayar'] as $metode)
-                                                    <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 whitespace-nowrap">
-                                                        {{ $metode }}
-                                                    </span>
-                                                @endforeach
-                                            </div>
-                                        </td>
-                                        <td class="py-3.5 px-4">
-                                            <div class="flex items-center justify-between text-xs mb-1">
-                                                <span class="tabular-angka font-semibold text-neutral-900 dark:text-neutral-100">
-                                                    {{ number_format($item['persen_serapan'], 1, ',', '.') }}%
-                                                </span>
-                                                <span class="font-mono text-[10px] text-neutral-400">
-                                                    Lv.{{ $item['level_serapan'] }}
-                                                </span>
-                                            </div>
-                                            <div class="h-1.5 rounded-full bg-neutral-100 dark:bg-neutral-800 overflow-hidden">
-                                                <div
-                                                    class="h-full rounded-full transition-all duration-300"
-                                                    style="width: {{ min(100, max(0, $item['persen_serapan'])) }}%; background-color: {{ $item['persen_serapan'] > 100 ? '#e11d48' : ($item['persen_serapan'] >= 80 ? '#d97706' : '#15803d') }}"
-                                                ></div>
-                                            </div>
-                                        </td>
-                                        <td class="py-3.5 px-4 whitespace-nowrap">
-                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border {{ $item['status']->badgeClasses() }}">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
-                                                {{ $item['status']->value }}
                                             </span>
-                                        </td>
-                                        <td class="py-3.5 px-4 text-right whitespace-nowrap">
-                                            <div class="inline-flex items-center gap-1">
-                                                <button
-                                                    type="button"
-                                                    @click="$dispatch('open-quick-spend', { posId: {{ $item['id'] }}, locked: true })"
-                                                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-forest/10 text-forest dark:bg-lime-accent/15 dark:text-lime-accent hover:bg-forest hover:text-white dark:hover:bg-lime-accent dark:hover:text-forest transition cursor-pointer"
-                                                    aria-label="Catat pengeluaran cepat untuk {{ $item['kode'] }}"
-                                                    title="Catat pengeluaran cepat"
-                                                >
-                                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                        <path d="M12 5v14" />
-                                                        <path d="M5 12h14" />
-                                                    </svg>
-                                                    <span>Catat</span>
-                                                </button>
-                                                <a
-                                                    href="{{ route('pos.edit', $item['id']) }}"
-                                                    class="p-1.5 rounded-lg text-neutral-500 hover:text-forest dark:hover:text-lime-accent hover:bg-neutral-100 dark:hover:bg-neutral-800 transition"
-                                                    aria-label="Ubah {{ $item['kode'] }}"
-                                                    title="Ubah pos"
-                                                >
-                                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                        <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
-                                                        <path d="m15 5 4 4" />
-                                                    </svg>
-                                                </a>
-                                                <button
-                                                    type="button"
-                                                    @click="$dispatch('open-delete-modal', {
-                                                        url: @js(route('pos.destroy', $item['id'])),
-                                                        label: @js('Pos ' . $item['kode'] . ' — ' . $item['nama_pos']),
-                                                        title: 'Hapus Pos Pengeluaran?',
-                                                        description: 'akan dihapus permanen beserta seluruh riwayat transaksinya.',
-                                                        confirmText: 'Ya, Hapus Pos'
-                                                    })"
-                                                    class="p-1.5 rounded-lg text-neutral-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 transition cursor-pointer"
-                                                    aria-label="Hapus {{ $item['kode'] }}"
-                                                    title="Hapus pos"
-                                                >
-                                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                        <path d="M3 6h18" />
-                                                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
-                                                        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-                                                    </svg>
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                            <tfoot>
-                                <tr class="border-t-2 border-neutral-200 dark:border-neutral-700 bg-surface-light/90 dark:bg-surface-dark/70 font-semibold text-sm">
-                                    <td colspan="2" class="py-3.5 px-4 text-neutral-900 dark:text-neutral-100">
-                                        Total Rekapitulasi
-                                        <span class="ml-1 font-normal text-xs text-neutral-500">({{ $rincianTotals['jumlah_pos'] }} pos &middot; {{ $rincianTotals['total_frekuensi'] }}x)</span>
+                                            <span class="text-neutral-300 dark:text-neutral-700" aria-hidden="true">&middot;</span>
+                                            <a
+                                                href="{{ route('transaksi.index', ['tahun' => $selectedTahun, 'bulan' => $selectedBulan, 'pos_id' => $item['id'], 'cadangan' => $persenCadangan]) }}"
+                                                class="font-mono text-[11px] text-neutral-500 hover:text-forest dark:hover:text-lime-accent underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-forest dark:focus-visible:ring-lime-accent rounded"
+                                                title="Lihat riwayat transaksi pos ini"
+                                            >
+                                                {{ $item['frekuensi_transaksi'] }}x
+                                            </a>
+                                            @if ($isAnnualView)
+                                                <span class="text-neutral-300 dark:text-neutral-700" aria-hidden="true">&middot;</span>
+                                                <span class="text-[11px] text-neutral-400">{{ $item['periode_label'] }}</span>
+                                            @endif
+                                        </div>
                                     </td>
-                                    <td class="py-3.5 px-4 text-right tabular-angka whitespace-nowrap">
-                                        {{ $rp($rincianTotals['total_jatah']) }}
+
+                                    {{-- 2. Realisasi & Jatah --}}
+                                    <td class="py-3 px-2.5 text-right align-middle tabular-angka whitespace-nowrap">
+                                        <p class="font-semibold text-neutral-900 dark:text-neutral-100">
+                                            {{ $rp($item['terpakai']) }}
+                                        </p>
+                                        <p class="mt-0.5 text-[11px] text-neutral-500 dark:text-neutral-400">
+                                            dari {{ $rp($item['jatah_anggaran']) }}
+                                        </p>
                                     </td>
-                                    <td class="py-3.5 px-4 text-right tabular-angka whitespace-nowrap">
-                                        {{ $rp($rincianTotals['total_terpakai']) }}
+
+                                    {{-- 3. Sisa Efektif --}}
+                                    <td class="py-3 px-2.5 text-right align-middle tabular-angka font-semibold whitespace-nowrap {{ $item['sisa_efektif'] < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400' }}">
+                                        {{ $rp($item['sisa_efektif']) }}
                                     </td>
-                                    <td class="py-3.5 px-4 text-right tabular-angka whitespace-nowrap {{ $rincianTotals['is_defisit_cadangan'] ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400' }}">
-                                        {{ $rp($rincianTotals['sisa_efektif']) }}
+
+                                    {{-- 4. Metode Bayar --}}
+                                    <td class="py-3 px-2.5 align-middle">
+                                        <div class="flex flex-wrap gap-1 max-w-[132px]">
+                                            @foreach ($item['metode_bayar'] as $metode)
+                                                <span class="px-1.5 py-0.5 rounded-md text-[11px] font-medium bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 whitespace-nowrap">
+                                                    {{ $metode }}
+                                                </span>
+                                            @endforeach
+                                        </div>
                                     </td>
-                                    <td class="py-3.5 px-4 text-xs font-normal text-neutral-500 dark:text-neutral-400 whitespace-nowrap">
-                                        Cadangan {{ $persenCadangan }}%: <span class="tabular-angka font-semibold text-neutral-800 dark:text-neutral-200">{{ $rp($rincianTotals['dana_cadangan']) }}</span>
+
+                                    {{-- 5. Serapan --}}
+                                    <td class="py-3 px-2.5 align-middle w-32">
+                                        <div class="flex items-center justify-between text-xs mb-1">
+                                            <span class="tabular-angka font-semibold text-neutral-900 dark:text-neutral-100">
+                                                {{ number_format($item['persen_serapan'], 1, ',', '.') }}%
+                                            </span>
+                                            <span class="font-mono text-[10px] text-neutral-400">
+                                                Lv.{{ $item['level_serapan'] }}
+                                            </span>
+                                        </div>
+                                        <div class="h-1.5 rounded-full bg-neutral-100 dark:bg-neutral-800 overflow-hidden">
+                                            <div
+                                                class="h-full rounded-full transition-all duration-300"
+                                                style="width: {{ min(100, max(0, $item['persen_serapan'])) }}%; background-color: {{ $item['persen_serapan'] > 100 ? '#e11d48' : ($item['persen_serapan'] >= 80 ? '#d97706' : '#15803d') }}"
+                                            ></div>
+                                        </div>
                                     </td>
-                                    <td class="py-3.5 px-4 tabular-angka">
-                                        {{ number_format($rincianTotals['persen_serapan'], 1, ',', '.') }}%
-                                    </td>
-                                    <td colspan="2" class="py-3.5 px-4 text-xs">
-                                        <span class="inline-flex items-center gap-1.5 font-semibold {{ $rincianTotals['is_defisit_cadangan'] ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400' }}">
-                                            <span class="w-1.5 h-1.5 rounded-full {{ $rincianTotals['is_defisit_cadangan'] ? 'bg-rose-500' : 'bg-emerald-500' }}"></span>
-                                            {{ $rincianTotals['status_efektif'] }}
+
+                                    {{-- 6. Status --}}
+                                    <td class="py-3 px-2.5 align-middle whitespace-nowrap">
+                                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold border {{ $item['status']->badgeClasses() }}">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-current" aria-hidden="true"></span>
+                                            {{ $item['status']->value }}
                                         </span>
                                     </td>
+
+                                    {{-- 7. Aksi --}}
+                                    <td class="py-3 pl-2.5 pr-4 text-right align-middle whitespace-nowrap">
+                                        <div class="inline-flex items-center gap-1">
+                                            <button
+                                                type="button"
+                                                @click="$dispatch('open-quick-spend', { posId: {{ $item['id'] }}, locked: true })"
+                                                class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-forest/10 text-forest dark:bg-lime-accent/15 dark:text-lime-accent hover:bg-forest hover:text-white dark:hover:bg-lime-accent dark:hover:text-forest transition focus:outline-none focus-visible:ring-2 focus-visible:ring-forest dark:focus-visible:ring-lime-accent cursor-pointer"
+                                                aria-label="Catat pengeluaran cepat untuk {{ $item['kode'] }}"
+                                                title="Catat pengeluaran cepat"
+                                            >
+                                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                    <path d="M12 5v14" />
+                                                    <path d="M5 12h14" />
+                                                </svg>
+                                                <span>Catat</span>
+                                            </button>
+                                            <a
+                                                href="{{ route('pos.edit', $item['id']) }}"
+                                                class="p-1.5 rounded-lg text-neutral-500 hover:text-forest dark:hover:text-lime-accent hover:bg-neutral-100 dark:hover:bg-neutral-800 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-forest dark:focus-visible:ring-lime-accent"
+                                                aria-label="Ubah {{ $item['kode'] }}"
+                                                title="Ubah pos"
+                                            >
+                                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                    <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+                                                    <path d="m15 5 4 4" />
+                                                </svg>
+                                            </a>
+                                            <button
+                                                type="button"
+                                                @click="$dispatch('open-delete-modal', {
+                                                    url: @js(route('pos.destroy', $item['id'])),
+                                                    label: @js('Pos ' . $item['kode'] . ' — ' . $item['nama_pos']),
+                                                    title: 'Hapus Pos Pengeluaran?',
+                                                    description: 'akan dihapus permanen beserta seluruh riwayat transaksinya.',
+                                                    confirmText: 'Ya, Hapus Pos'
+                                                })"
+                                                class="p-1.5 rounded-lg text-neutral-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 cursor-pointer"
+                                                aria-label="Hapus {{ $item['kode'] }}"
+                                                title="Hapus pos"
+                                            >
+                                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                    <path d="M3 6h18" />
+                                                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                                                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </td>
                                 </tr>
-                            </tfoot>
-                        </table>
+                            @endforeach
+                        </tbody>
+                        <tfoot>
+                            <tr class="border-t-2 border-neutral-200 dark:border-neutral-700 bg-surface-light/90 dark:bg-surface-dark/70 text-[13px]">
+                                <td class="py-3.5 pl-4 pr-2.5 font-semibold text-neutral-900 dark:text-neutral-100">
+                                    Total Rekapitulasi
+                                    <span class="block mt-0.5 font-normal text-xs text-neutral-500">
+                                        {{ $rincianTotals['jumlah_pos'] }} pos &middot; {{ $rincianTotals['total_frekuensi'] }}x transaksi
+                                    </span>
+                                </td>
+                                <td class="py-3.5 px-2.5 text-right tabular-angka whitespace-nowrap">
+                                    <p class="font-semibold text-neutral-900 dark:text-neutral-100">
+                                        {{ $rp($rincianTotals['total_terpakai']) }}
+                                    </p>
+                                    <p class="mt-0.5 text-[11px] font-normal text-neutral-500 dark:text-neutral-400">
+                                        dari {{ $rp($rincianTotals['total_jatah']) }}
+                                    </p>
+                                </td>
+                                <td class="py-3.5 px-2.5 text-right tabular-angka font-semibold whitespace-nowrap {{ $rincianTotals['is_defisit_cadangan'] ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400' }}">
+                                    {{ $rp($rincianTotals['sisa_efektif']) }}
+                                </td>
+                                <td class="py-3.5 px-2.5 text-xs">
+                                    <span class="block text-[11px] text-neutral-500 dark:text-neutral-400">Cadangan {{ $persenCadangan }}%</span>
+                                    <span class="tabular-angka font-semibold text-neutral-800 dark:text-neutral-200 whitespace-nowrap">
+                                        {{ $rp($rincianTotals['dana_cadangan']) }}
+                                    </span>
+                                </td>
+                                <td class="py-3.5 px-2.5 tabular-angka font-semibold text-neutral-900 dark:text-neutral-100 whitespace-nowrap">
+                                    {{ number_format($rincianTotals['persen_serapan'], 1, ',', '.') }}%
+                                </td>
+                                <td colspan="2" class="py-3.5 pl-2.5 pr-4 text-right text-xs whitespace-nowrap">
+                                    <span class="inline-flex items-center gap-1.5 font-semibold {{ $rincianTotals['is_defisit_cadangan'] ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400' }}">
+                                        <span class="w-1.5 h-1.5 rounded-full {{ $rincianTotals['is_defisit_cadangan'] ? 'bg-rose-500' : 'bg-emerald-500' }}" aria-hidden="true"></span>
+                                        {{ $rincianTotals['status_efektif'] }}
+                                    </span>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                {{-- Tampilan Tablet & Mobile (< 1280px): Kartu Responsif 1–2 Kolom Tanpa Scroll Samping --}}
+                <div class="xl:hidden grid grid-cols-1 md:grid-cols-2 gap-3">
+                    @foreach ($rincianItems as $item)
+                        <article class="bg-white dark:bg-surface-dark-card border border-neutral-200/90 dark:border-neutral-800 rounded-2xl p-4 flex flex-col justify-between gap-3">
+                            <div class="space-y-3">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-2 flex-wrap">
+                                            <span class="px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 font-mono text-[11px] font-semibold text-neutral-700 dark:text-neutral-300">
+                                                {{ $item['kode'] }}
+                                            </span>
+                                            <h3 class="text-sm font-semibold text-neutral-900 dark:text-neutral-100 truncate">
+                                                {{ $item['nama_pos'] }}
+                                            </h3>
+                                        </div>
+                                        <div class="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-neutral-500 dark:text-neutral-400">
+                                            <span class="w-2 h-2 rounded-[2px] shrink-0" style="background-color: {{ $item['kategori']->warnaGrafik() }}"></span>
+                                            <span>{{ $item['kategori']->value }}</span>
+                                            <span aria-hidden="true">&middot;</span>
+                                            <a
+                                                href="{{ route('transaksi.index', ['tahun' => $selectedTahun, 'bulan' => $selectedBulan, 'pos_id' => $item['id'], 'cadangan' => $persenCadangan]) }}"
+                                                class="font-mono text-[11px] hover:text-forest dark:hover:text-lime-accent hover:underline"
+                                            >
+                                                {{ $item['frekuensi_transaksi'] }}x
+                                            </a>
+                                            @if ($isAnnualView)
+                                                <span aria-hidden="true">&middot;</span>
+                                                <span>{{ $item['periode_label'] }}</span>
+                                            @endif
+                                        </div>
+                                    </div>
+
+                                    <span class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border {{ $item['status']->badgeClasses() }}">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-current" aria-hidden="true"></span>
+                                        {{ $item['status']->value }}
+                                    </span>
+                                </div>
+
+                                <div class="grid grid-cols-3 gap-2 pt-2.5 border-t border-neutral-100 dark:border-neutral-800 text-xs">
+                                    <div>
+                                        <p class="text-[11px] text-neutral-500 dark:text-neutral-400">Jatah</p>
+                                        <p class="mt-0.5 tabular-angka font-medium text-neutral-700 dark:text-neutral-300">
+                                            {{ $rp($item['jatah_anggaran']) }}
+                                        </p>
+                                    </div>
+                                    <div>
+                                        <p class="text-[11px] text-neutral-500 dark:text-neutral-400">Terpakai</p>
+                                        <p class="mt-0.5 tabular-angka font-semibold text-neutral-900 dark:text-neutral-100">
+                                            {{ $rp($item['terpakai']) }}
+                                        </p>
+                                    </div>
+                                    <div class="text-right">
+                                        <p class="text-[11px] text-neutral-500 dark:text-neutral-400">Sisa Efektif</p>
+                                        <p class="mt-0.5 tabular-angka font-semibold {{ $item['sisa_efektif'] < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400' }}">
+                                            {{ $rp($item['sisa_efektif']) }}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div class="flex items-center justify-between text-xs mb-1">
+                                        <span class="tabular-angka font-semibold text-neutral-900 dark:text-neutral-100">
+                                            Serapan {{ number_format($item['persen_serapan'], 1, ',', '.') }}%
+                                        </span>
+                                        <span class="font-mono text-[10px] text-neutral-400">Lv.{{ $item['level_serapan'] }}</span>
+                                    </div>
+                                    <div class="h-1.5 rounded-full bg-neutral-100 dark:bg-neutral-800 overflow-hidden">
+                                        <div
+                                            class="h-full rounded-full transition-all duration-300"
+                                            style="width: {{ min(100, max(0, $item['persen_serapan'])) }}%; background-color: {{ $item['persen_serapan'] > 100 ? '#e11d48' : ($item['persen_serapan'] >= 80 ? '#d97706' : '#15803d') }}"
+                                        ></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between gap-3 pt-2.5 border-t border-neutral-100 dark:border-neutral-800">
+                                <div class="flex flex-wrap gap-1">
+                                    @foreach ($item['metode_bayar'] as $metode)
+                                        <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">
+                                            {{ $metode }}
+                                        </span>
+                                    @endforeach
+                                </div>
+
+                                <div class="inline-flex items-center gap-1 shrink-0">
+                                    <button
+                                        type="button"
+                                        @click="$dispatch('open-quick-spend', { posId: {{ $item['id'] }}, locked: true })"
+                                        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-forest/10 text-forest dark:bg-lime-accent/15 dark:text-lime-accent hover:bg-forest hover:text-white dark:hover:bg-lime-accent dark:hover:text-forest transition focus:outline-none focus-visible:ring-2 focus-visible:ring-forest dark:focus-visible:ring-lime-accent cursor-pointer"
+                                    >
+                                        + Catat
+                                    </button>
+                                    <a
+                                        href="{{ route('pos.edit', $item['id']) }}"
+                                        class="p-1.5 rounded-lg text-neutral-500 hover:text-forest dark:hover:text-lime-accent hover:bg-neutral-100 dark:hover:bg-neutral-800 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-forest dark:focus-visible:ring-lime-accent"
+                                        aria-label="Ubah {{ $item['kode'] }}"
+                                    >
+                                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+                                            <path d="m15 5 4 4" />
+                                        </svg>
+                                    </a>
+                                    <button
+                                        type="button"
+                                        @click="$dispatch('open-delete-modal', {
+                                            url: @js(route('pos.destroy', $item['id'])),
+                                            label: @js('Pos ' . $item['kode'] . ' — ' . $item['nama_pos']),
+                                            title: 'Hapus Pos Pengeluaran?',
+                                            description: 'akan dihapus permanen beserta seluruh riwayat transaksinya.',
+                                            confirmText: 'Ya, Hapus Pos'
+                                        })"
+                                        class="p-1.5 rounded-lg text-neutral-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 cursor-pointer"
+                                        aria-label="Hapus {{ $item['kode'] }}"
+                                    >
+                                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M3 6h18" />
+                                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </article>
+                    @endforeach
+
+                    {{-- Ringkasan Rekapitulasi Tablet & Mobile --}}
+                    <div class="md:col-span-2 rounded-2xl bg-surface-light dark:bg-surface-dark-card border-2 border-neutral-200 dark:border-neutral-700 p-4 space-y-2.5 text-xs">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <p class="font-bold text-neutral-900 dark:text-neutral-100">
+                                Total Rekapitulasi ({{ $rincianTotals['jumlah_pos'] }} pos &middot; {{ $rincianTotals['total_frekuensi'] }}x)
+                            </p>
+                            <span class="inline-flex items-center gap-1.5 font-semibold {{ $rincianTotals['is_defisit_cadangan'] ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400' }}">
+                                <span class="w-1.5 h-1.5 rounded-full {{ $rincianTotals['is_defisit_cadangan'] ? 'bg-rose-500' : 'bg-emerald-500' }}" aria-hidden="true"></span>
+                                {{ $rincianTotals['status_efektif'] }}
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-neutral-200/80 dark:border-neutral-800">
+                            <div>
+                                <span class="text-neutral-500">Total Jatah</span>
+                                <p class="mt-0.5 tabular-angka font-semibold text-neutral-900 dark:text-neutral-100">{{ $rp($rincianTotals['total_jatah']) }}</p>
+                            </div>
+                            <div>
+                                <span class="text-neutral-500">Total Terpakai</span>
+                                <p class="mt-0.5 tabular-angka font-semibold text-neutral-900 dark:text-neutral-100">{{ $rp($rincianTotals['total_terpakai']) }}</p>
+                            </div>
+                            <div>
+                                <span class="text-neutral-500">Sisa Efektif</span>
+                                <p class="mt-0.5 tabular-angka font-semibold {{ $rincianTotals['is_defisit_cadangan'] ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400' }}">{{ $rp($rincianTotals['sisa_efektif']) }}</p>
+                            </div>
+                            <div>
+                                <span class="text-neutral-500">Cadangan {{ $persenCadangan }}%</span>
+                                <p class="mt-0.5 tabular-angka font-semibold text-neutral-900 dark:text-neutral-100">{{ $rp($rincianTotals['dana_cadangan']) }}</p>
+                            </div>
+                        </div>
                     </div>
                 </div>
             @endif
