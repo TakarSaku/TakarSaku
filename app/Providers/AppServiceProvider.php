@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Models\PendapatanBulanan;
 use App\Models\PosUangSaku;
 use App\Models\TransaksiPos;
+use App\Policies\PendapatanBulananPolicy;
 use App\Policies\PosUangSakuPolicy;
 use App\Policies\TransaksiPosPolicy;
 use Illuminate\Support\Facades\Gate;
@@ -28,9 +30,10 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
         }
 
-        // Registrasi eksplisit Policy anti-IDOR untuk Pos & Transaksi
+        // Registrasi eksplisit Policy anti-IDOR untuk Pos, Transaksi, & Pendapatan Bulanan
         Gate::policy(PosUangSaku::class, PosUangSakuPolicy::class);
         Gate::policy(TransaksiPos::class, TransaksiPosPolicy::class);
+        Gate::policy(PendapatanBulanan::class, PendapatanBulananPolicy::class);
 
         // Sediakan variabel $currentTheme ke seluruh Blade view (auth maupun guest)
         View::composer('*', function (BladeView $view): void {
