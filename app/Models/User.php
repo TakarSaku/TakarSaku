@@ -58,4 +58,12 @@ class User extends Authenticatable
     {
         return $this->hasMany(TransaksiPos::class);
     }
+
+    /**
+     * @return HasMany<PendapatanBulanan, $this>
+     */
+    public function pendapatanBulanan(): HasMany
+    {
+        return $this->hasMany(PendapatanBulanan::class);
+    }
 }
