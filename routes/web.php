@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\PendapatanBulananController;
 use App\Http\Controllers\PosUangSakuController;
 use App\Http\Controllers\ReportPdfController;
 use App\Http\Controllers\ThemePreferenceController;
@@ -33,6 +34,14 @@ Route::middleware('auth')->group(function (): void {
 
     // Export Laporan PDF Sesuai Filter Aktif
     Route::get('/laporan/pdf', [ReportPdfController::class, 'export'])->name('laporan.pdf');
+
+    // Plafon Pendapatan Bulanan per User
+    Route::prefix('pendapatan')->name('pendapatan.')->group(function (): void {
+        Route::post('/', [PendapatanBulananController::class, 'upsert'])->name('upsert');
+        Route::delete('/{pendapatan}', [PendapatanBulananController::class, 'destroy'])
+            ->whereNumber('pendapatan')
+            ->name('destroy');
+    });
 
     // CRUD Pos Pengeluaran per User & Salin Bulan Lalu
     Route::prefix('pos')->name('pos.')->group(function (): void {
