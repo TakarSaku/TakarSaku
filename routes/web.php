@@ -29,7 +29,7 @@ Route::middleware('guest')->group(function (): void {
 Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 
-    // Dasbor 2 Tab (Ringkasan & Rincian) + Filter Tahun/Bulan
+    // Dashboard 2 Tab (Ringkasan & Rincian) + Filter Tahun/Bulan
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
     // Export Laporan PDF Sesuai Filter Aktif

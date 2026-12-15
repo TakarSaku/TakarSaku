@@ -6,6 +6,9 @@
         return ($num < 0 ? '-Rp ' : 'Rp ') . number_format(abs($num), $decimals, ',', '.');
     };
 
+    $hasPendapatan = isset($pendapatan) && (bool) ($pendapatan['has_pendapatan'] ?? false);
+    $isOverAllocated = $hasPendapatan && (bool) ($pendapatan['is_over_allocated'] ?? false);
+
     // Logo resmi TakarSaku (lingkaran hijau gelap + ikon dompet lime) dalam SVG murni
     // Menggunakan primitif circle & rect agar 100% tajam di mesin render DomPDF tanpa remote URL.
     $logoSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36">'
@@ -172,7 +175,7 @@
             width: 100%;
             border-collapse: separate;
             border-spacing: 6px 0;
-            margin: 0 -6px 14px -6px;
+            margin: 0 -6px 12px -6px;
             page-break-inside: avoid;
         }
 
@@ -222,6 +225,81 @@
 
         .kpi-card-hero .kpi-sub {
             color: #d1fae5;
+        }
+
+        /* Kotak Plafon Pendapatan Bulanan */
+        .income-box {
+            background-color: #F8F9F8;
+            border: 1px solid #d1e3d6;
+            border-radius: 6px;
+            padding: 9px 11px;
+            margin-bottom: 14px;
+            page-break-inside: avoid;
+        }
+
+        .income-box-over {
+            background-color: #fff1f2;
+            border-color: #fda4af;
+        }
+
+        .income-head {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 7px;
+        }
+
+        .income-head td {
+            padding: 0;
+            vertical-align: middle;
+        }
+
+        .income-title {
+            font-size: 7.5px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #11381F;
+        }
+
+        .income-box-over .income-title {
+            color: #9f1239;
+        }
+
+        .income-grid {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .income-grid td {
+            width: 25%;
+            padding: 4px 8px 2px 0;
+            vertical-align: top;
+        }
+
+        .income-metric-label {
+            font-size: 7.5px;
+            color: #6b7280;
+            margin-bottom: 2px;
+        }
+
+        .income-metric-val {
+            font-family: 'DejaVu Sans Mono', monospace;
+            font-size: 10.5px;
+            font-weight: bold;
+            color: #171717;
+        }
+
+        .income-note {
+            margin-top: 6px;
+            padding-top: 5px;
+            border-top: 1px solid #e5e7eb;
+            font-size: 7.5px;
+            color: #4b5563;
+        }
+
+        .income-box-over .income-note {
+            border-top-color: #fecdd3;
+            color: #9f1239;
         }
 
         .text-danger { color: #be123c; }
@@ -450,6 +528,57 @@
             </td>
         </tr>
     </table>
+
+    {{-- Rekapitulasi Plafon Pendapatan vs Perencanaan Alokasi --}}
+    @if ($hasPendapatan)
+        <div class="income-box {{ $isOverAllocated ? 'income-box-over' : '' }}">
+            <table class="income-head">
+                <tr>
+                    <td class="income-title">Plafon Pendapatan vs Perencanaan Alokasi ({{ $periodeLabel }})</td>
+                    <td class="text-right">
+                        <span class="badge {{ $isOverAllocated ? 'badge-overbudget' : 'badge-aman' }}">
+                            {{ $pendapatan['status_alokasi'] }}
+                        </span>
+                    </td>
+                </tr>
+            </table>
+            <table class="income-grid">
+                <tr>
+                    <td>
+                        <div class="income-metric-label">Plafon Pendapatan</div>
+                        <div class="income-metric-val">{{ $rp($pendapatan['total_pendapatan']) }}</div>
+                    </td>
+                    <td>
+                        <div class="income-metric-label">Total Jatah Dialokasikan</div>
+                        <div class="income-metric-val">{{ $rp($pendapatan['total_jatah']) }}</div>
+                    </td>
+                    <td>
+                        <div class="income-metric-label">
+                            {{ $isOverAllocated ? 'Defisit Perencanaan' : 'Sisa Belum Dialokasikan' }}
+                        </div>
+                        <div class="income-metric-val {{ $isOverAllocated ? 'text-danger' : 'text-safe' }}">
+                            {{ $rp($pendapatan['sisa_belum_dialokasikan']) }}
+                        </div>
+                    </td>
+                    <td style="padding-right: 0;">
+                        <div class="income-metric-label">Rasio Alokasi</div>
+                        <div class="income-metric-val {{ $isOverAllocated ? 'text-danger' : '' }}">
+                            {{ number_format((float) $pendapatan['persen_alokasi'], 1, ',', '.') }}%
+                        </div>
+                        <div class="bar-track">
+                            <div class="bar-fill" style="width: {{ min(100, max(0, (float) $pendapatan['persen_alokasi'])) }}%; background-color: {{ $isOverAllocated ? '#e11d48' : '#11381F' }};"></div>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+            @if ($isOverAllocated)
+                <div class="income-note">
+                    <strong>Peringatan:</strong> Total jatah seluruh pos periode ini melampaui plafon pendapatan sebesar
+                    <span class="mono font-bold">{{ $rp($pendapatan['nominal_over_allocated']) }}</span>.
+                </div>
+            @endif
+        </div>
+    @endif
 
     {{-- Bagian 1: Rekapitulasi per Kategori --}}
     <div class="section-title">1. Rekapitulasi Realisasi per Kategori</div>

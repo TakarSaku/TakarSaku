@@ -46,16 +46,22 @@ class DashboardController extends Controller
             default => 'ringkasan',
         };
 
-        $userYears = $user->posUangSaku()
+        $posYears = $user->posUangSaku()
             ->pluck('periode')
             ->map(fn (string $p): int => (int) substr($p, 0, 4))
-            ->unique()
+            ->all();
+
+        $pendapatanYears = $user->pendapatanBulanan()
+            ->pluck('periode')
+            ->map(fn (string $p): int => (int) substr($p, 0, 4))
             ->all();
 
         $currentYear = now()->year;
         $tahunOptions = array_values(array_unique(array_merge(
-            [$currentYear - 1, $currentYear, $currentYear + 1, $selectedTahun],
-            $userYears,
+            $this->evaluator->buildYearRange($currentYear - 1, $currentYear + 1),
+            [$selectedTahun],
+            $posYears,
+            $pendapatanYears,
         )));
         rsort($tahunOptions);
 
@@ -82,6 +88,30 @@ class DashboardController extends Controller
         }
 
         $summary = $this->evaluator->buildDashboardSummary($allItems, $persenCadangan);
+
+        $pendapatanRecord = null;
+        $totalPendapatan = null;
+
+        if ($isAnnualView) {
+            $pendapatanTahunan = $user->pendapatanBulanan()
+                ->where('periode', 'like', "{$selectedTahun}-%")
+                ->get();
+            if ($pendapatanTahunan->isNotEmpty()) {
+                $totalPendapatan = round((float) $pendapatanTahunan->sum('nominal'), 2);
+            }
+        } else {
+            $pendapatanRecord = $user->pendapatanBulanan()
+                ->where('periode', $activePeriode)
+                ->first();
+            if ($pendapatanRecord !== null) {
+                $totalPendapatan = round((float) $pendapatanRecord->nominal, 2);
+            }
+        }
+
+        $pendapatanSummary = $this->evaluator->evaluateIncomeAllocation(
+            totalPendapatan: $totalPendapatan,
+            totalJatah: (float) $summary['totals']['total_jatah'],
+        );
 
         $filteredModels = $allItems->filter(function ($pos) use ($search, $selectedKategori): bool {
             if ($selectedKategori !== '' && $pos->kategori->value !== $selectedKategori) {
@@ -119,6 +149,8 @@ class DashboardController extends Controller
             'metodeList' => MetodeBayar::cases(),
             'posOptions' => $allItems,
             'summary' => $summary,
+            'pendapatanRecord' => $pendapatanRecord,
+            'pendapatanSummary' => $pendapatanSummary,
             'rincianItems' => $rincianItems,
             'rincianTotals' => $rincianTotals,
             'hasAnyPos' => $allItems->isNotEmpty(),

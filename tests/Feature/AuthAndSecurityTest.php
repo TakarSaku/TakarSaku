@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Hash;
 it('mengarahkan tamu ke halaman login saat mengakses rute terproteksi', function (string $uri): void {
     $this->get($uri)->assertRedirect(route('login'));
 })->with([
-    'dasbor' => '/',
+    'Dashboard' => '/',
     'tambah pos' => '/pos/create',
     'riwayat transaksi' => '/transaksi',
     'export pdf' => '/laporan/pdf',

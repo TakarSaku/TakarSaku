@@ -183,12 +183,24 @@ class PosUangSakuController extends Controller
             ->where('periode', $periode)
             ->get();
 
+        $pendapatan = $user->pendapatanBulanan()
+            ->where('periode', $periode)
+            ->first();
+
+        $totalJatah = round((float) $items->sum('jatah_anggaran'), 2);
+        $pendapatanNominal = $pendapatan !== null ? round((float) $pendapatan->nominal, 2) : null;
+
         return [
             'periode' => $periode,
             'periode_label' => $this->evaluator->formatPeriodeLabel($periode),
             'jumlah_pos' => $items->count(),
-            'total_jatah' => round((float) $items->sum('jatah_anggaran'), 2),
+            'total_jatah' => $totalJatah,
             'total_terpakai' => round((float) $items->sum('terpakai'), 2),
+            'pendapatan_nominal' => $pendapatanNominal,
+            'pendapatan_catatan' => $pendapatan?->catatan,
+            'sisa_belum_dialokasikan' => $pendapatanNominal !== null
+                ? round($pendapatanNominal - $totalJatah, 2)
+                : null,
         ];
     }
 
@@ -199,12 +211,10 @@ class PosUangSakuController extends Controller
     {
         $selectedYear = (int) substr($periode, 0, 4);
         $currentYear = now()->year;
-        $years = array_values(array_unique([
-            $currentYear - 1,
-            $currentYear,
-            $currentYear + 1,
-            $selectedYear,
-        ]));
+        $years = array_values(array_unique(array_merge(
+            $this->evaluator->buildYearRange($currentYear - 1, $currentYear + 1),
+            [$selectedYear],
+        )));
         rsort($years);
 
         return $years;

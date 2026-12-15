@@ -141,6 +141,29 @@ class ReportFilterService
         $summary = $this->evaluator->buildDashboardSummary($filteredPosModels, $persenCadangan);
         $rincianItems = $this->evaluator->evaluateCollection($filteredPosModels, $persenCadangan);
 
+        // Hitung ringkasan plafon pendapatan pada periode terpilih
+        $totalPendapatan = null;
+        if ($isAnnualView) {
+            $pendapatanTahunan = $user->pendapatanBulanan()
+                ->where('periode', 'like', "{$selectedTahun}-%")
+                ->get();
+            if ($pendapatanTahunan->isNotEmpty()) {
+                $totalPendapatan = round((float) $pendapatanTahunan->sum('nominal'), 2);
+            }
+        } else {
+            $pendapatanBulan = $user->pendapatanBulanan()
+                ->where('periode', $activePeriode)
+                ->first();
+            if ($pendapatanBulan !== null) {
+                $totalPendapatan = round((float) $pendapatanBulan->nominal, 2);
+            }
+        }
+
+        $pendapatanSummary = $this->evaluator->evaluateIncomeAllocation(
+            totalPendapatan: $totalPendapatan,
+            totalJatah: round((float) $periodPosModels->sum('jatah_anggaran'), 2),
+        );
+
         // Jika filter kategori/pos/pencarian aktif, hanya tampilkan kategori yang relevan di tabel rekap
         $hasNarrowingFilter = $selectedKategori !== '' || $selectedPosId !== null || $search !== '';
         $kategoriStats = $hasNarrowingFilter
@@ -184,6 +207,7 @@ class ReportFilterService
                 'pencarian' => $search !== '' ? $search : null,
             ],
             'totals' => $summary['totals'],
+            'pendapatan' => $pendapatanSummary,
             'kategoriStats' => $kategoriStats,
             'rincianItems' => $rincianItems,
             'transaksiList' => $transaksiList,

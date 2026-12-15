@@ -36,7 +36,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Dasbor') — TakarSaku</title>
+    <title>@yield('title', 'Dashboard') — TakarSaku</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -182,7 +182,7 @@
                     </button>
                 </div>
 
-                <nav class="px-3 py-4 space-y-1.5" aria-label="Menu Dasbor">
+                <nav class="px-3 py-4 space-y-1.5" aria-label="Menu Dashboard">
                     <p
                         :class="collapsed ? 'lg:hidden' : ''"
                         class="px-3 pb-1 text-[11px] font-mono uppercase tracking-wider text-white/45"

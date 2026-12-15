@@ -40,6 +40,16 @@ class PosUangSakuSeeder extends Seeder
                 ]
             );
 
+            // Plafon Pendapatan Demo: Rp 3.200.000
+            // Setelah 10 pos (Total Jatah Rp 3.000.000) => Sisa Belum Dialokasikan Rp 200.000 (93,8%)
+            $demoUser->pendapatanBulanan()->updateOrCreate(
+                ['periode' => $periode],
+                [
+                    'nominal' => 3200000,
+                    'catatan' => 'Kiriman Orang Tua & Beasiswa Bulanan',
+                ]
+            );
+
             // 10 Pos Demo: Total Jatah Rp 3.000.000, Terpakai Rp 2.660.000, Sisa Kotor Rp 340.000
             // Cadangan 5% => +Rp 190.000 (Batas Aman) | Cadangan 15% => -Rp 110.000 (Defisit Cadangan)
             $posDataset = [

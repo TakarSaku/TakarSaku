@@ -34,7 +34,7 @@
     <header class="flex flex-col xl:flex-row xl:items-end justify-between gap-4 pb-5 border-b border-neutral-200 dark:border-neutral-800">
         <div>
             <p class="text-xs text-neutral-500 dark:text-neutral-400">
-                Dasbor / <span class="text-neutral-800 dark:text-neutral-200 font-medium">Riwayat Transaksi</span>
+                Dashboard / <span class="text-neutral-800 dark:text-neutral-200 font-medium">Riwayat Transaksi</span>
                 <span class="mx-1.5 text-neutral-300 dark:text-neutral-700">&bull;</span>
                 <span class="font-medium text-forest dark:text-lime-accent">{{ $periodeLabel }}</span>
             </p>
@@ -93,31 +93,92 @@
     </header>
 
     {{-- Ringkasan 3 Metrik Editorial --}}
-    <section class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="rounded-2xl bg-forest text-white p-5">
-            <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-white/65">
-                Total Tercatat (Sesuai Filter)
-            </p>
-            <p class="mt-2 text-2xl font-bold tabular-angka text-lime-accent">
+    <section aria-label="Ringkasan pengeluaran harian" class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
+        {{-- Kartu 1: Total Tercatat (Editorial Forest Signature Card) --}}
+        <article class="relative overflow-hidden rounded-2xl bg-forest text-white p-5 sm:p-6 flex flex-col justify-between ring-1 ring-inset ring-white/10 shadow-sm">
+            {{-- Ornamen Geometris Subtil (DNA Visual Halaman Login & Dasbor) --}}
+            <div class="pointer-events-none select-none absolute inset-0 overflow-hidden" aria-hidden="true">
+                <div class="hidden sm:block absolute right-8 -top-6 w-32 h-20 rounded-xl border border-white/[0.07] bg-white/[0.02] -rotate-6"></div>
+                <div class="absolute -right-8 -bottom-10 w-36 h-36 rounded-full bg-lime-accent/[0.11]"></div>
+                <div class="absolute right-1 -bottom-14 w-28 h-28 rounded-full border border-lime-accent/20"></div>
+            </div>
+
+            <div class="relative z-10 flex items-center justify-between gap-2">
+                <div class="inline-flex items-center gap-2 min-w-0">
+                    <span class="w-4 h-3 rounded-[3px] bg-lime-accent/90 shrink-0" aria-hidden="true"></span>
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-white/75 truncate">
+                        Total Tercatat
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                    <span class="inline-flex items-center" aria-hidden="true">
+                        <span class="w-3 h-3 rounded-full bg-lime-accent/90"></span>
+                        <span class="-ml-1 w-3 h-3 rounded-full bg-white/30"></span>
+                    </span>
+                    <span class="px-2 py-0.5 rounded-md bg-white/10 border border-white/15 backdrop-blur-xs text-[10px] font-medium text-white/95">
+                        {{ $hasActiveFilter ? 'Terfilter' : 'Periode Aktif' }}
+                    </span>
+                </div>
+            </div>
+
+            <p class="relative z-10 mt-3 text-2xl sm:text-[26px] font-bold tracking-tight tabular-angka text-lime-accent">
                 {{ $rp($summary['total_nominal']) }}
             </p>
-        </div>
-        <div class="rounded-2xl bg-white dark:bg-surface-dark-card border border-neutral-200/90 dark:border-neutral-800 p-5">
-            <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-500 dark:text-neutral-400">
-                Jumlah Transaksi
+
+            <p class="relative z-10 mt-3 pt-2.5 border-t border-white/12 text-[11px] text-white/70 truncate">
+                {{ $hasActiveFilter ? 'Akumulasi sesuai kriteria filter aktif' : 'Total pengeluaran tercatat pada ' . $periodeLabel }}
             </p>
-            <p class="mt-2 text-2xl font-bold tabular-angka text-neutral-900 dark:text-neutral-100">
-                {{ $summary['jumlah_transaksi'] }} <span class="text-sm font-normal text-neutral-400">kali</span>
+        </article>
+
+        {{-- Kartu 2: Jumlah Transaksi --}}
+        <article class="rounded-2xl bg-white dark:bg-surface-dark-card border border-neutral-200/90 dark:border-neutral-800 p-5 sm:p-6 flex flex-col justify-between">
+            <div class="flex items-start justify-between gap-3">
+                <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-500 dark:text-neutral-400">
+                    Jumlah Transaksi
+                </p>
+                <span class="w-8 h-8 rounded-xl bg-forest/8 dark:bg-lime-accent/12 text-forest dark:text-lime-accent flex items-center justify-center shrink-0" aria-hidden="true">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
+                        <path d="M8 7h8" />
+                        <path d="M8 11h8" />
+                        <path d="M8 15h5" />
+                    </svg>
+                </span>
+            </div>
+
+            <p class="mt-2 text-2xl sm:text-[26px] font-bold tracking-tight tabular-angka text-neutral-900 dark:text-neutral-100">
+                {{ $summary['jumlah_transaksi'] }}
+                <span class="text-sm font-medium text-neutral-400 dark:text-neutral-500">kali</span>
             </p>
-        </div>
-        <div class="rounded-2xl bg-white dark:bg-surface-dark-card border border-neutral-200/90 dark:border-neutral-800 p-5">
-            <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-500 dark:text-neutral-400">
-                Rata-Rata per Transaksi
+
+            <p class="mt-3 pt-2.5 border-t border-neutral-100 dark:border-neutral-800/80 text-[11px] text-neutral-500 dark:text-neutral-400 truncate">
+                {{ $hasActiveFilter ? 'Cocok dengan filter pencarian saat ini' : 'Frekuensi catatan keluar pada ' . $periodeLabel }}
             </p>
-            <p class="mt-2 text-2xl font-bold tabular-angka text-neutral-900 dark:text-neutral-100">
+        </article>
+
+        {{-- Kartu 3: Rata-Rata per Transaksi --}}
+        <article class="rounded-2xl bg-white dark:bg-surface-dark-card border border-neutral-200/90 dark:border-neutral-800 p-5 sm:p-6 flex flex-col justify-between">
+            <div class="flex items-start justify-between gap-3">
+                <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-500 dark:text-neutral-400">
+                    Rata-Rata per Transaksi
+                </p>
+                <span class="w-8 h-8 rounded-xl bg-forest/8 dark:bg-lime-accent/12 text-forest dark:text-lime-accent flex items-center justify-center shrink-0" aria-hidden="true">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 3v18h18" />
+                        <path d="m19 9-5 5-4-4-3 3" />
+                    </svg>
+                </span>
+            </div>
+
+            <p class="mt-2 text-2xl sm:text-[26px] font-bold tracking-tight tabular-angka text-neutral-900 dark:text-neutral-100">
                 {{ $rp($summary['rata_rata']) }}
             </p>
-        </div>
+
+            <p class="mt-3 pt-2.5 border-t border-neutral-100 dark:border-neutral-800/80 text-[11px] text-neutral-500 dark:text-neutral-400 truncate">
+                {{ $summary['jumlah_transaksi'] > 0 ? 'Rata-rata nominal per catatan pengeluaran' : 'Belum ada catatan untuk dihitung' }}
+            </p>
+        </article>
     </section>
 
     {{-- Filter Bar Lengkap (Rentang Tanggal, Kategori, Pos, Pencarian) --}}
@@ -272,12 +333,12 @@
                     <table class="w-full text-left border-collapse text-sm">
                         <thead>
                             <tr class="border-b border-neutral-200 dark:border-neutral-800 bg-surface-light/80 dark:bg-surface-dark/50 text-[11px] font-semibold uppercase tracking-[0.06em] text-neutral-500 dark:text-neutral-400">
-                                <th class="py-3.5 px-4">Tanggal</th>
-                                <th class="py-3.5 px-4">Pos Pengeluaran</th>
-                                <th class="py-3.5 px-4">Catatan</th>
-                                <th class="py-3.5 px-4">Metode</th>
-                                <th class="py-3.5 px-4 text-right">Nominal</th>
-                                <th class="py-3.5 px-4 text-right">Aksi</th>
+                                <th scope="col" class="py-3.5 px-4">Tanggal</th>
+                                <th scope="col" class="py-3.5 px-4">Pos Pengeluaran</th>
+                                <th scope="col" class="py-3.5 px-4">Catatan</th>
+                                <th scope="col" class="py-3.5 px-4">Metode</th>
+                                <th scope="col" class="py-3.5 px-4 text-right">Nominal</th>
+                                <th scope="col" class="py-3.5 px-4 text-right">Aksi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-neutral-100 dark:divide-neutral-800/80">

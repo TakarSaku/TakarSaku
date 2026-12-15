@@ -118,6 +118,73 @@ class BudgetEvaluatorService
     }
 
     /**
+     * Menghasilkan daftar tahun berurutan (terbaru ke lama) menggunakan perulangan for.
+     *
+     * @return list<int>
+     */
+    public function buildYearRange(int $startYear, int $endYear): array
+    {
+        $years = [];
+        for ($year = $endYear; $year >= $startYear; $year--) {
+            $years[] = $year;
+        }
+
+        return $years;
+    }
+
+    /**
+     * Menghitung sisa saldo pendapatan yang belum dialokasikan secara dinamis (Soft Warning).
+     *
+     * @return array<string, mixed>
+     */
+    public function evaluateIncomeAllocation(?float $totalPendapatan, float $totalJatah): array
+    {
+        $totalJatah = round(max(0.0, $totalJatah), 2);
+
+        if ($totalPendapatan === null) {
+            return [
+                'has_pendapatan' => false,
+                'total_pendapatan' => 0.0,
+                'total_jatah' => $totalJatah,
+                'sisa_belum_dialokasikan' => 0.0,
+                'persen_alokasi' => 0.0,
+                'is_over_allocated' => false,
+                'nominal_over_allocated' => 0.0,
+                'status_alokasi' => 'Belum Diatur',
+            ];
+        }
+
+        $totalPendapatan = round(max(0.0, $totalPendapatan), 2);
+        $sisaBelumDialokasikan = round($totalPendapatan - $totalJatah, 2);
+        $persenAlokasi = $totalPendapatan > 0.0
+            ? round(($totalJatah / $totalPendapatan) * 100, 2)
+            : 0.0;
+        $isOverAllocated = $totalJatah > $totalPendapatan;
+        $nominalOverAllocated = $isOverAllocated
+            ? round($totalJatah - $totalPendapatan, 2)
+            : 0.0;
+
+        if ($isOverAllocated) {
+            $statusAlokasi = 'Melebihi Pendapatan';
+        } elseif (abs($sisaBelumDialokasikan) < 0.01) {
+            $statusAlokasi = 'Teralokasi Penuh';
+        } else {
+            $statusAlokasi = 'Masih Tersedia';
+        }
+
+        return [
+            'has_pendapatan' => true,
+            'total_pendapatan' => $totalPendapatan,
+            'total_jatah' => $totalJatah,
+            'sisa_belum_dialokasikan' => $sisaBelumDialokasikan,
+            'persen_alokasi' => $persenAlokasi,
+            'is_over_allocated' => $isOverAllocated,
+            'nominal_over_allocated' => $nominalOverAllocated,
+            'status_alokasi' => $statusAlokasi,
+        ];
+    }
+
+    /**
      * Mengurutkan model pos berdasarkan:
      * 1. Periode terbaru ke lama (relevan pada mode Rekap Tahunan)
      * 2. Prioritas Kategori (POK -> AKD -> PNJ -> GYH)
@@ -421,13 +488,11 @@ class BudgetEvaluatorService
     {
         if ($persenSerapan > 100.0) {
             return StatusSerapan::Overbudget;
-        }
-
-        if ($persenSerapan >= 80.0) {
+        } elseif ($persenSerapan >= 80.0) {
             return StatusSerapan::Waspada;
+        } else {
+            return StatusSerapan::Aman;
         }
-
-        return StatusSerapan::Aman;
     }
 
     public function resolveAbsorptionLevel(float $persenSerapan): int

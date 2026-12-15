@@ -18,12 +18,16 @@ class StorePosUangSakuRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $metodeBayar = $this->input('metode_bayar');
+        $terpakai = $this->input('terpakai');
+        $frekuensi = $this->input('frekuensi_transaksi');
+        $metode = $this->input('metode_bayar');
 
         $this->merge([
             'periode' => trim((string) $this->input('periode', now()->format('Y-m'))),
-            'nama_pos' => trim((string) $this->input('nama_pos')),
-            'metode_bayar' => is_array($metodeBayar) ? array_values($metodeBayar) : [],
+            'nama_pos' => trim((string) $this->input('nama_pos', '')),
+            'terpakai' => ($terpakai === null || trim((string) $terpakai) === '') ? 0 : $terpakai,
+            'frekuensi_transaksi' => ($frekuensi === null || trim((string) $frekuensi) === '') ? 0 : $frekuensi,
+            'metode_bayar' => is_array($metode) ? array_values(array_unique($metode)) : $metode,
         ]);
     }
 
@@ -34,13 +38,13 @@ class StorePosUangSakuRequest extends FormRequest
     {
         return [
             'periode' => ['required', 'string', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/'],
-            'nama_pos' => ['required', 'string', 'min:3', 'max:80'],
-            'kategori' => ['required', 'string', Rule::enum(KategoriPos::class)],
+            'nama_pos' => ['required', 'string', 'min:2', 'max:80'],
+            'kategori' => ['required', 'string', Rule::in(array_column(KategoriPos::cases(), 'value'))],
             'jatah_anggaran' => ['required', 'numeric', 'gt:0', 'max:999999999999.99'],
-            'terpakai' => ['required', 'numeric', 'gte:0', 'max:999999999999.99'],
-            'frekuensi_transaksi' => ['required', 'integer', 'gte:0', 'max:1000000'],
+            'terpakai' => ['nullable', 'numeric', 'min:0', 'max:999999999999.99'],
+            'frekuensi_transaksi' => ['nullable', 'integer', 'min:0', 'max:65535'],
             'metode_bayar' => ['required', 'array', 'min:1'],
-            'metode_bayar.*' => ['required', 'string', 'distinct', Rule::enum(MetodeBayar::class)],
+            'metode_bayar.*' => ['required', 'string', 'distinct', Rule::in(array_column(MetodeBayar::cases(), 'value'))],
         ];
     }
 
@@ -51,21 +55,22 @@ class StorePosUangSakuRequest extends FormRequest
     {
         return [
             'periode.required' => 'Periode bulan dan tahun wajib dipilih.',
-            'periode.regex' => 'Format periode harus YYYY-MM (contoh: 2026-12).',
-            'nama_pos.required' => 'Nama pos wajib diisi.',
-            'nama_pos.min' => 'Nama pos minimal 3 karakter.',
+            'periode.regex' => 'Format periode harus YYYY-MM (contoh: 2027-01).',
+            'nama_pos.required' => 'Nama pos pengeluaran wajib diisi.',
+            'nama_pos.min' => 'Nama pos minimal 2 karakter.',
             'nama_pos.max' => 'Nama pos maksimal 80 karakter.',
-            'kategori.required' => 'Kategori wajib dipilih.',
+            'kategori.required' => 'Kategori prioritas wajib dipilih.',
+            'kategori.in' => 'Kategori yang dipilih tidak valid.',
             'jatah_anggaran.required' => 'Jatah anggaran wajib diisi.',
+            'jatah_anggaran.numeric' => 'Jatah anggaran harus berupa angka.',
             'jatah_anggaran.gt' => 'Jatah anggaran harus lebih besar dari 0.',
-            'terpakai.required' => 'Nominal terpakai wajib diisi.',
-            'terpakai.gte' => 'Nominal terpakai tidak boleh bernilai negatif.',
-            'frekuensi_transaksi.required' => 'Frekuensi transaksi wajib diisi.',
-            'frekuensi_transaksi.integer' => 'Frekuensi transaksi harus berupa bilangan bulat.',
-            'frekuensi_transaksi.gte' => 'Frekuensi transaksi minimal 0.',
-            'metode_bayar.required' => 'Pilih minimal 1 metode bayar.',
-            'metode_bayar.min' => 'Pilih minimal 1 metode bayar.',
-            'metode_bayar.*.distinct' => 'Metode bayar tidak boleh duplikat.',
+            'terpakai.numeric' => 'Realisasi awal harus berupa angka.',
+            'terpakai.min' => 'Realisasi awal tidak boleh bernilai negatif.',
+            'frekuensi_transaksi.integer' => 'Frekuensi awal harus berupa bilangan bulat.',
+            'frekuensi_transaksi.min' => 'Frekuensi awal tidak boleh bernilai negatif.',
+            'metode_bayar.required' => 'Pilih minimal satu metode pembayaran.',
+            'metode_bayar.min' => 'Pilih minimal satu metode pembayaran.',
+            'metode_bayar.*.in' => 'Metode pembayaran yang dipilih tidak valid.',
         ];
     }
 }

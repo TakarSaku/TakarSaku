@@ -35,7 +35,7 @@
     <header class="flex flex-col xl:flex-row xl:items-end justify-between gap-4 pb-5 border-b border-neutral-200 dark:border-neutral-800">
         <div>
             <p class="text-xs text-neutral-500 dark:text-neutral-400">
-                Dasbor / <span class="text-neutral-800 dark:text-neutral-200 font-medium">{{ $activeTab === 'rincian' ? 'Rincian Alokasi' : 'Ringkasan' }}</span>
+                Dashboard / <span class="text-neutral-800 dark:text-neutral-200 font-medium">{{ $activeTab === 'rincian' ? 'Rincian Alokasi' : 'Ringkasan' }}</span>
                 <span class="mx-1.5 text-neutral-300 dark:text-neutral-700">&bull;</span>
                 <span class="font-medium text-forest dark:text-lime-accent">{{ $periodeLabel }}</span>
             </p>
@@ -125,9 +125,14 @@
         </div>
     </header>
 
+    {{-- Kartu Plafon Pendapatan Bulanan (selalu tampil di Empty State, Ringkasan, & Rincian) --}}
+    <div class="mt-6">
+        @include('partials._pendapatan_banner')
+    </div>
+
     {{-- Kondisi 1: Empty State (Periode Ini Belum Memiliki Pos) --}}
     @if (! $hasAnyPos)
-        <section class="mt-12 max-w-xl mx-auto text-center bg-white dark:bg-surface-dark-card border border-neutral-200 dark:border-neutral-800 rounded-2xl p-8 sm:p-10">
+        <section class="mt-8 max-w-xl mx-auto text-center bg-white dark:bg-surface-dark-card border border-neutral-200 dark:border-neutral-800 rounded-2xl p-8 sm:p-10">
             <div class="w-12 h-12 mx-auto rounded-full bg-forest text-lime-accent flex items-center justify-center">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <rect width="18" height="18" x="3" y="4" rx="2" />
@@ -178,69 +183,88 @@
     @elseif ($activeTab === 'ringkasan')
         <div class="mt-6 space-y-6">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                {{-- Sisa Aktual --}}
-                <section class="lg:col-span-7 rounded-2xl bg-forest text-white p-6 sm:p-7 flex flex-col justify-between">
-                    <div class="flex items-start justify-between gap-4">
+                {{-- Sisa Aktual (Editorial Forest Signature Card) --}}
+                <section class="relative overflow-hidden lg:col-span-7 rounded-2xl bg-forest text-white p-6 sm:p-7 flex flex-col justify-between ring-1 ring-inset ring-white/10 shadow-sm">
+                    {{-- Ornamen Geometris Subtil (DNA Visual Halaman Login) --}}
+                    <div class="pointer-events-none select-none absolute inset-0 overflow-hidden" aria-hidden="true">
+                        <div class="hidden sm:block absolute right-14 -top-6 w-44 h-28 rounded-2xl border border-white/[0.07] bg-white/[0.02] -rotate-6"></div>
+                        <div class="absolute -right-10 -bottom-14 w-52 h-52 rounded-full bg-lime-accent/[0.09]"></div>
+                        <div class="absolute right-1 -bottom-20 w-44 h-44 rounded-full border border-lime-accent/20"></div>
+                    </div>
+
+                    <div class="relative z-10 flex items-start justify-between gap-4">
                         <div>
-                            <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-white/65">
-                                Sisa Aktual Sebelum Cadangan
-                            </p>
-                            <p class="mt-2 text-3xl sm:text-4xl font-bold tracking-tight tabular-angka text-white">
+                            <div class="inline-flex items-center gap-2">
+                                <span class="w-4 h-3 rounded-[3px] bg-lime-accent/90 shrink-0" aria-hidden="true"></span>
+                                <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-white/70">
+                                    Sisa Aktual Sebelum Cadangan
+                                </p>
+                            </div>
+                            <p class="mt-2.5 text-3xl sm:text-4xl font-bold tracking-tight tabular-angka text-white">
                                 {{ $rp($totals['sisa_kotor']) }}
                             </p>
                         </div>
-                        <span class="px-2.5 py-1 rounded-md bg-white/10 font-mono text-xs text-white/90">
-                            {{ $totals['jumlah_pos'] }} pos
-                        </span>
-                    </div>
 
-                    <div class="mt-7 grid grid-cols-3 gap-4 pt-5 border-t border-white/12">
-                        <div>
-                            <p class="text-[11px] text-white/60">Total Jatah</p>
-                            <p class="mt-1 text-sm sm:text-base font-semibold tabular-angka text-white">
-                                {{ $rp($totals['total_jatah']) }}
-                            </p>
-                        </div>
-                        <div>
-                            <p class="text-[11px] text-white/60">Realisasi Terpakai</p>
-                            <p class="mt-1 text-sm sm:text-base font-semibold tabular-angka text-white">
-                                {{ $rp($totals['total_terpakai']) }}
-                            </p>
-                        </div>
-                        <div>
-                            <p class="text-[11px] text-white/60">Tingkat Serapan</p>
-                            <p class="mt-1 text-sm sm:text-base font-semibold tabular-angka text-lime-accent">
-                                {{ number_format($totals['persen_serapan'], 1, ',', '.') }}%
-                            </p>
+                        <div class="flex items-center gap-2.5 shrink-0">
+                            <span class="hidden sm:inline-flex items-center" aria-hidden="true">
+                                <span class="w-3.5 h-3.5 rounded-full bg-lime-accent/90"></span>
+                                <span class="-ml-1.5 w-3.5 h-3.5 rounded-full bg-white/30"></span>
+                            </span>
+                            <span class="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 backdrop-blur-xs font-mono text-xs font-medium text-white/95">
+                                {{ $totals['jumlah_pos'] }} pos
+                            </span>
                         </div>
                     </div>
 
-                    <div class="mt-4 h-1.5 rounded-full bg-white/12 overflow-hidden">
-                        <div
-                            class="h-full rounded-full bg-lime-accent transition-all duration-300"
-                            style="width: {{ min(100, max(0, $totals['persen_serapan'])) }}%"
-                        ></div>
+                    <div class="relative z-10 mt-6 space-y-4">
+                        <div class="grid grid-cols-3 gap-3 sm:gap-4 rounded-xl bg-white/[0.05] border border-white/10 px-4 py-3.5 backdrop-blur-xs">
+                            <div>
+                                <p class="text-[11px] text-white/65">Total Jatah</p>
+                                <p class="mt-1 text-sm sm:text-base font-semibold tabular-angka text-white">
+                                    {{ $rp($totals['total_jatah']) }}
+                                </p>
+                            </div>
+                            <div>
+                                <p class="text-[11px] text-white/65">Realisasi Terpakai</p>
+                                <p class="mt-1 text-sm sm:text-base font-semibold tabular-angka text-white">
+                                    {{ $rp($totals['total_terpakai']) }}
+                                </p>
+                            </div>
+                            <div>
+                                <p class="text-[11px] text-white/65">Tingkat Serapan</p>
+                                <p class="mt-1 text-sm sm:text-base font-semibold tabular-angka text-lime-accent">
+                                    {{ number_format($totals['persen_serapan'], 1, ',', '.') }}%
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="h-1.5 rounded-full bg-white/15 overflow-hidden">
+                            <div
+                                class="h-full rounded-full bg-lime-accent transition-all duration-300"
+                                style="width: {{ min(100, max(0, $totals['persen_serapan'])) }}%"
+                            ></div>
+                        </div>
                     </div>
                 </section>
 
-                {{-- Sisa Efektif --}}
+                {{-- Sisa Efektif (Selaras dengan Kartu Sisa Aktual & Plafon Pendapatan) --}}
                 <section class="lg:col-span-5 rounded-2xl bg-white dark:bg-surface-dark-card border border-neutral-200/90 dark:border-neutral-800 p-6 sm:p-7 flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between gap-2">
                             <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-500 dark:text-neutral-400">
                                 Sisa Efektif ({{ $persenCadangan }}%)
                             </p>
-                            <span class="inline-flex items-center gap-1.5 text-xs font-semibold {{ $totals['is_defisit_cadangan'] ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400' }}">
-                                <span class="w-1.5 h-1.5 rounded-full {{ $totals['is_defisit_cadangan'] ? 'bg-rose-500' : 'bg-emerald-500' }}"></span>
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border {{ $totals['is_defisit_cadangan'] ? 'bg-rose-50 dark:bg-rose-500/15 border-rose-200/80 dark:border-rose-500/30 text-rose-700 dark:text-rose-300' : 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200/80 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300' }}">
+                                <span class="w-1.5 h-1.5 rounded-full {{ $totals['is_defisit_cadangan'] ? 'bg-rose-500' : 'bg-emerald-500' }}" aria-hidden="true"></span>
                                 {{ $totals['status_efektif'] }}
                             </span>
                         </div>
 
-                        <p class="mt-2.5 text-3xl font-bold tracking-tight tabular-angka {{ $totals['is_defisit_cadangan'] ? 'text-rose-600 dark:text-rose-400' : 'text-neutral-900 dark:text-neutral-100' }}">
+                        <p class="mt-2.5 text-3xl sm:text-4xl font-bold tracking-tight tabular-angka {{ $totals['is_defisit_cadangan'] ? 'text-rose-600 dark:text-rose-400' : 'text-neutral-900 dark:text-neutral-100' }}">
                             {{ $rp($totals['sisa_efektif']) }}
                         </p>
 
-                        <p class="mt-2 text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed">
+                        <p class="mt-2.5 text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed">
                             @if ($totals['is_defisit_cadangan'])
                                 Realisasi melampaui batas aman dan menyentuh dana cadangan sebesar <span class="tabular-angka font-semibold text-rose-600 dark:text-rose-400">{{ $rp(abs($totals['sisa_efektif'])) }}</span>.
                             @else
@@ -249,21 +273,24 @@
                         </p>
                     </div>
 
-                    <dl class="mt-6 pt-4 border-t border-neutral-200/80 dark:border-neutral-800 grid grid-cols-2 gap-4 text-xs">
+                    <dl class="mt-6 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-800 px-4 py-3.5 grid grid-cols-2 gap-4 text-xs">
                         <div>
-                            <dt class="text-neutral-500 dark:text-neutral-400">Dana Cadangan</dt>
-                            <dd class="mt-1 font-semibold tabular-angka text-neutral-900 dark:text-neutral-100">
+                            <dt class="text-[11px] text-neutral-500 dark:text-neutral-400">Dana Cadangan</dt>
+                            <dd class="mt-1 text-sm font-semibold tabular-angka text-neutral-900 dark:text-neutral-100">
                                 {{ $rp($totals['dana_cadangan']) }}
                             </dd>
                         </div>
-                        <div>
-                            <dt class="text-neutral-500 dark:text-neutral-400">Total Transaksi</dt>
-                            <dd class="mt-1 font-semibold tabular-angka text-neutral-900 dark:text-neutral-100">
+                        <div class="border-l border-neutral-200/80 dark:border-neutral-800 pl-4">
+                            <dt class="text-[11px] text-neutral-500 dark:text-neutral-400">Total Transaksi</dt>
+                            <dd class="mt-1 text-sm font-semibold tabular-angka text-neutral-900 dark:text-neutral-100">
                                 <a
                                     href="{{ route('transaksi.index', $periodParams) }}"
-                                    class="hover:text-forest dark:hover:text-lime-accent underline-offset-2 hover:underline"
+                                    class="inline-flex items-center gap-1 hover:text-forest dark:hover:text-lime-accent underline-offset-2 hover:underline"
                                 >
-                                    {{ $totals['total_frekuensi'] }} kali
+                                    <span>{{ $totals['total_frekuensi'] }} kali</span>
+                                    <svg class="w-3.5 h-3.5 text-neutral-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="m9 18 6-6-6-6" />
+                                    </svg>
                                 </a>
                             </dd>
                         </div>
@@ -879,4 +906,6 @@
     @if ($posOptions->isNotEmpty())
         @include('transaksi._quick_spend_modal')
     @endif
+
+    @include('partials._pendapatan_modal')
 @endsection

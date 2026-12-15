@@ -9,7 +9,7 @@
 @section('content')
     <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400">
         <a href="{{ route('dashboard', ['tab' => 'ringkasan', 'tahun' => $backTahun, 'bulan' => $backBulan]) }}" class="hover:text-forest dark:hover:text-lime-accent transition">
-            Dasbor
+            Dashboard
         </a>
         <span aria-hidden="true">/</span>
         <a href="{{ route('dashboard', ['tab' => 'rincian', 'tahun' => $backTahun, 'bulan' => $backBulan]) }}" class="hover:text-forest dark:hover:text-lime-accent transition">
